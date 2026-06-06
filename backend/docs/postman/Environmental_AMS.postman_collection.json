@@ -1,0 +1,284 @@
+{
+  "info": {
+    "name": "Environmental AMS API",
+    "description": "Developer collection for Environmental AMS /api/v1 endpoints. Import the matching environment and set access_token/refresh_token after login.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"StrongPassword123!\",\n  \"password_confirm\": \"StrongPassword123!\"\n}"
+            },
+            "url": "{{base_url}}/auth/register/"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.access) pm.environment.set('access_token', json.access);",
+                  "if (json.refresh) pm.environment.set('refresh_token', json.refresh);",
+                  "if (json.user && json.user.id) pm.environment.set('user_id', json.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"StrongPassword123!\"\n}"
+            },
+            "url": "{{base_url}}/auth/login/"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": "{{base_url}}/auth/token/refresh/"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": "{{base_url}}/auth/logout/"
+          }
+        },
+        {
+          "name": "Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/auth/profile/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Members",
+      "item": [
+        { "name": "Membership Types", "request": { "method": "GET", "url": "{{base_url}}/members/types/" } },
+        { "name": "Members List", "request": { "method": "GET", "url": "{{base_url}}/members/?status=active" } },
+        {
+          "name": "Create Application",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"membership_type\": \"membership-type-uuid\",\n  \"professional_background\": \"Environmental professional background.\"\n}"
+            },
+            "url": "{{base_url}}/members/applications/"
+          }
+        },
+        { "name": "My Applications", "request": { "method": "GET", "url": "{{base_url}}/members/applications/?ordering=-submitted_at" } },
+        { "name": "Renewals", "request": { "method": "GET", "url": "{{base_url}}/members/renewals/" } }
+      ]
+    },
+    {
+      "name": "Approvals",
+      "item": [
+        { "name": "Pending Approvals", "request": { "method": "GET", "url": "{{base_url}}/approvals/pending/" } },
+        {
+          "name": "Vote",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approval_request\": \"{{approval_request_id}}\",\n  \"decision\": \"approve\",\n  \"comments\": \"Approved after review.\"\n}"
+            },
+            "url": "{{base_url}}/approvals/vote/"
+          }
+        },
+        { "name": "History", "request": { "method": "GET", "url": "{{base_url}}/approvals/history/" } },
+        { "name": "Audit", "request": { "method": "GET", "url": "{{base_url}}/approvals/audit/" } }
+      ]
+    },
+    {
+      "name": "Publications",
+      "item": [
+        { "name": "List Published", "request": { "method": "GET", "url": "{{base_url}}/publications/?published_only=true" } },
+        {
+          "name": "Create Draft",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Urban Wetland Restoration\",\n  \"abstract\": \"Short abstract.\",\n  \"content\": \"Full content.\",\n  \"visibility\": \"members\",\n  \"allow_public_access\": false\n}"
+            },
+            "url": "{{base_url}}/publications/"
+          }
+        },
+        { "name": "Submit Publication", "request": { "method": "POST", "url": "{{base_url}}/publications/{{publication_id}}/submit/" } },
+        {
+          "name": "React",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"reaction_type\": \"insightful\"\n}" },
+            "url": "{{base_url}}/publications/{{publication_id}}/react/"
+          }
+        },
+        { "name": "Categories", "request": { "method": "GET", "url": "{{base_url}}/publications/categories/" } },
+        { "name": "Tags", "request": { "method": "GET", "url": "{{base_url}}/publications/tags/" } }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        { "name": "Published Jobs", "request": { "method": "GET", "url": "{{base_url}}/jobs/?published_only=true" } },
+        {
+          "name": "Create Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Environmental Field Officer\",\n  \"organization_name\": \"Green Future NGO\",\n  \"description\": \"Role summary.\",\n  \"requirements\": \"Environmental background.\",\n  \"responsibilities\": \"Field monitoring.\",\n  \"employment_type\": \"full_time\",\n  \"experience_level\": \"mid\",\n  \"application_instructions\": \"Apply externally.\",\n  \"deadline\": \"2026-06-30\"\n}"
+            },
+            "url": "{{base_url}}/jobs/"
+          }
+        },
+        { "name": "Publish Job", "request": { "method": "POST", "url": "{{base_url}}/jobs/{{job_id}}/publish/" } },
+        { "name": "Track Click", "request": { "method": "POST", "url": "{{base_url}}/jobs/{{job_id}}/track-click/" } }
+      ]
+    },
+    {
+      "name": "Certificates",
+      "item": [
+        {
+          "name": "Issue Certificate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user\": \"{{user_id}}\",\n  \"certificate_title\": \"Environmental Membership Certificate\",\n  \"issued_for\": \"Active association membership.\"\n}"
+            },
+            "url": "{{base_url}}/certificates/"
+          }
+        },
+        { "name": "My Certificates", "request": { "method": "GET", "url": "{{base_url}}/certificates/my/" } },
+        {
+          "name": "Revoke Certificate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Issued in error.\"\n}" },
+            "url": "{{base_url}}/certificates/{{certificate_id}}/revoke/"
+          }
+        },
+        { "name": "Public Verify", "request": { "method": "GET", "url": "{{base_url}}/certificates/verify/{{qr_token}}/" } }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        { "name": "Documents List", "request": { "method": "GET", "url": "{{base_url}}/documents/" } },
+        {
+          "name": "Create Document Multipart",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Governance Policy", "type": "text" },
+                { "key": "category", "value": "category-uuid", "type": "text" },
+                { "key": "change_summary", "value": "Initial version", "type": "text" },
+                { "key": "requires_approval", "value": "true", "type": "text" },
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{base_url}}/documents/"
+          }
+        },
+        { "name": "Version History", "request": { "method": "GET", "url": "{{base_url}}/documents/{{document_id}}/versions/" } },
+        { "name": "Download Current Version", "request": { "method": "GET", "url": "{{base_url}}/documents/{{document_id}}/download/" } },
+        { "name": "Submit Approval", "request": { "method": "POST", "url": "{{base_url}}/documents/{{document_id}}/submit-approval/" } }
+      ]
+    },
+    {
+      "name": "Finance",
+      "item": [
+        { "name": "Bank Accounts", "request": { "method": "GET", "url": "{{base_url}}/finance/banks/" } },
+        { "name": "Bank Balance", "request": { "method": "GET", "url": "{{base_url}}/finance/banks/{{bank_account_id}}/balance/" } },
+        {
+          "name": "Create Income",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payer_name\": \"Amina Bekele\",\n  \"amount\": \"100.00\",\n  \"category\": \"category-uuid\",\n  \"bank_account\": \"{{bank_account_id}}\",\n  \"payment_date\": \"2026-05-23\",\n  \"payment_method\": \"manual_bank_transfer\",\n  \"reference_number\": \"BANK-REF-001\"\n}"
+            },
+            "url": "{{base_url}}/finance/income/"
+          }
+        },
+        { "name": "Verify Income", "request": { "method": "POST", "url": "{{base_url}}/finance/income/{{income_id}}/verify/" } },
+        { "name": "Finalize Income", "request": { "method": "POST", "url": "{{base_url}}/finance/income/{{income_id}}/finalize/" } },
+        {
+          "name": "Create Expense",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiver_name\": \"Supplier Ltd\",\n  \"amount\": \"250.00\",\n  \"category\": \"expense-category-uuid\",\n  \"bank_from\": \"{{bank_account_id}}\",\n  \"reason\": \"Training materials\"\n}"
+            },
+            "url": "{{base_url}}/finance/expenses/"
+          }
+        },
+        { "name": "Submit Expense Approval", "request": { "method": "POST", "url": "{{base_url}}/finance/expenses/{{expense_id}}/submit-approval/" } },
+        { "name": "Pending Finance Approvals", "request": { "method": "GET", "url": "{{base_url}}/finance/workflow/pending-approvals/" } },
+        { "name": "Finance CSV Export", "request": { "method": "GET", "url": "{{base_url}}/finance/exports/csv/?export_type=income&start_date=2026-05-01&end_date=2026-05-31" } }
+      ]
+    },
+    {
+      "name": "Reports and Dashboards",
+      "item": [
+        { "name": "Executive Dashboard", "request": { "method": "GET", "url": "{{base_url}}/reports/dashboard/executive/" } },
+        { "name": "Finance Dashboard", "request": { "method": "GET", "url": "{{base_url}}/reports/dashboard/finance/" } },
+        { "name": "Membership Summary", "request": { "method": "GET", "url": "{{base_url}}/reports/membership/summary/" } },
+        { "name": "Approval Summary", "request": { "method": "GET", "url": "{{base_url}}/reports/approvals/summary/" } },
+        { "name": "Reports CSV Export", "request": { "method": "GET", "url": "{{base_url}}/reports/exports/csv/?export_type=membership" } }
+      ]
+    }
+  ]
+}

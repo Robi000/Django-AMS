@@ -1,0 +1,1 @@
+"""Notification integration test suite."""

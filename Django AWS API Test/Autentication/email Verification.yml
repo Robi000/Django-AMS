@@ -1,0 +1,22 @@
+info:
+  name: "email Verification "
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: http://127.0.0.1:8000/api/v1/auth/email-verification/confirm/
+  body:
+    type: json
+    data: |-
+      {
+        "uid": "{{verification_uid}}",
+        "token": "{{verification_token}}"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

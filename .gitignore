@@ -1,0 +1,48 @@
+# Local environment files
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python
+.venv/
+venv/
+env/
+ENV/
+**/__pycache__/
+**/*.py[cod]
+*.egg-info/
+
+# Django runtime files
+**/db.sqlite3
+**/db.sqlite3-journal
+**/staticfiles/
+**/logs/*
+!**/logs/.gitkeep
+**/media/*
+!**/media/.gitkeep
+
+# Node
+**/node_modules/
+**/dist/
+**/dist-ssr/
+
+# Build and coverage output
+build/
+dist/
+htmlcov/
+.coverage
+.coverage.*
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Archives and OS/editor files
+*.rar
+*.zip
+*.7z
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

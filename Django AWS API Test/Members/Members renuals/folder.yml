@@ -1,0 +1,7 @@
+info:
+  name: "Members renuals  "
+  type: folder
+  seq: 7
+
+request:
+  auth: inherit

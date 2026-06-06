@@ -1,0 +1,26 @@
+info:
+  name: Update Profile
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: http://127.0.0.1:8000/api/v1/auth/profile/
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "first_name": "Robel",
+        "last_name": "Abebe",
+        "phone_number": "+251911111111"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

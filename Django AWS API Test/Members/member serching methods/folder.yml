@@ -1,0 +1,7 @@
+info:
+  name: "member serching methods "
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit

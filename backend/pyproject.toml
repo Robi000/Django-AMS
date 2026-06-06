@@ -1,0 +1,28 @@
+[project]
+name = "environmental-ams-backend"
+version = "0.1.0"
+description = "Backend foundation for Environmental Association Management System."
+requires-python = ">=3.12"
+
+[tool.black]
+line-length = 79
+target-version = ["py312", "py313", "py314"]
+exclude = '''
+/(
+    \.git
+  | \.venv
+  | migrations
+  | staticfiles
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 79
+known_first_party = ["apps", "config"]
+skip = [".venv", "migrations", "staticfiles"]
+
+[tool.flake8]
+max-line-length = 88
+extend-ignore = ["E203", "W503"]
+exclude = [".git", ".venv", "__pycache__", "migrations", "staticfiles"]

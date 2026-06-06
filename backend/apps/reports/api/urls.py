@@ -1,0 +1,115 @@
+from __future__ import annotations
+
+from django.urls import path
+
+from .analytics_views import (
+    DashboardCacheRefreshAPIView,
+    GovernanceSummaryAPIView,
+)
+from .dashboard_views import (
+    ApprovalDashboardAPIView,
+    ExecutiveDashboardAPIView,
+    FinanceDashboardAPIView,
+    MembershipDashboardAPIView,
+)
+from .export_views import CSVExportAPIView
+from .views import (
+    ApprovalPendingAPIView,
+    ApprovalSummaryAPIView,
+    CertificateAnalyticsAPIView,
+    ExpiringMembershipsAPIView,
+    FinanceBalanceMovementAPIView,
+    FinanceMonthlySummaryAPIView,
+    FinanceReconciliationSummaryAPIView,
+    MembershipSummaryAPIView,
+    PublicationAnalyticsAPIView,
+    RenewalAnalyticsAPIView,
+)
+
+urlpatterns = [
+    path(
+        "membership/summary/",
+        MembershipSummaryAPIView.as_view(),
+        name="reports-membership-summary",
+    ),
+    path(
+        "membership/expiring/",
+        ExpiringMembershipsAPIView.as_view(),
+        name="reports-membership-expiring",
+    ),
+    path(
+        "membership/renewals/",
+        RenewalAnalyticsAPIView.as_view(),
+        name="reports-membership-renewals",
+    ),
+    path(
+        "finance/monthly/",
+        FinanceMonthlySummaryAPIView.as_view(),
+        name="reports-finance-monthly",
+    ),
+    path(
+        "finance/balance-movement/",
+        FinanceBalanceMovementAPIView.as_view(),
+        name="reports-finance-balance-movement",
+    ),
+    path(
+        "finance/reconciliation/",
+        FinanceReconciliationSummaryAPIView.as_view(),
+        name="reports-finance-reconciliation",
+    ),
+    path(
+        "publications/analytics/",
+        PublicationAnalyticsAPIView.as_view(),
+        name="reports-publications-analytics",
+    ),
+    path(
+        "certificates/analytics/",
+        CertificateAnalyticsAPIView.as_view(),
+        name="reports-certificates-analytics",
+    ),
+    path(
+        "approvals/pending/",
+        ApprovalPendingAPIView.as_view(),
+        name="reports-approvals-pending",
+    ),
+    path(
+        "approvals/summary/",
+        ApprovalSummaryAPIView.as_view(),
+        name="reports-approvals-summary",
+    ),
+    path(
+        "dashboard/executive/",
+        ExecutiveDashboardAPIView.as_view(),
+        name="reports-dashboard-executive",
+    ),
+    path(
+        "dashboard/finance/",
+        FinanceDashboardAPIView.as_view(),
+        name="reports-dashboard-finance",
+    ),
+    path(
+        "dashboard/membership/",
+        MembershipDashboardAPIView.as_view(),
+        name="reports-dashboard-membership",
+    ),
+    path(
+        "dashboard/approvals/",
+        ApprovalDashboardAPIView.as_view(),
+        name="reports-dashboard-approvals",
+    ),
+    path(
+        "exports/csv/",
+        CSVExportAPIView.as_view(),
+        name="reports-csv-export",
+    ),
+    path(
+        "analytics/summary/",
+        GovernanceSummaryAPIView.as_view(),
+        name="reports-analytics-summary",
+    ),
+    path(
+        "analytics/cache-refresh/",
+        DashboardCacheRefreshAPIView.as_view(),
+        name="reports-cache-refresh",
+    ),
+]

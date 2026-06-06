@@ -1,0 +1,117 @@
+info:
+  name: "Verify Token "
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: http://127.0.0.1:8000/api/v1/auth/token/verify/
+  body:
+    type: json
+    data: |-
+      {
+        "token": "{{access_token}}"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: scucess
+    request:
+      url: http://127.0.0.1:8000/api/v1/auth/token/verify/
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "token": "{{access_token}}"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: date
+          value: Sun, 31 May 2026 19:34:40 GMT
+        - name: server
+          value: WSGIServer/0.2 CPython/3.14.3
+        - name: content-type
+          value: application/json
+        - name: vary
+          value: Accept, Cookie, origin
+        - name: allow
+          value: POST, OPTIONS
+        - name: x-frame-options
+          value: DENY
+        - name: content-length
+          value: "2"
+        - name: x-content-type-options
+          value: nosniff
+        - name: referrer-policy
+          value: same-origin
+        - name: cross-origin-opener-policy
+          value: same-origin
+      body:
+        type: json
+        data: "{}"
+  - name: Failed
+    request:
+      url: http://127.0.0.1:8000/api/v1/auth/token/verify/
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "token": "{{access_token}}"
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: date
+          value: Sun, 31 May 2026 19:35:30 GMT
+        - name: server
+          value: WSGIServer/0.2 CPython/3.14.3
+        - name: content-type
+          value: application/json
+        - name: www-authenticate
+          value: Bearer realm="api"
+        - name: vary
+          value: Accept, Cookie, origin
+        - name: allow
+          value: POST, OPTIONS
+        - name: x-frame-options
+          value: DENY
+        - name: content-length
+          value: "240"
+        - name: x-content-type-options
+          value: nosniff
+        - name: referrer-policy
+          value: same-origin
+        - name: cross-origin-opener-policy
+          value: same-origin
+      body:
+        type: json
+        data: |-
+          {
+            "success": false,
+            "status_code": 401,
+            "error": {
+              "code": "token_not_valid",
+              "message": "Validation failed.",
+              "details": {
+                "detail": {
+                  "message": "Token is invalid",
+                  "code": "token_not_valid"
+                },
+                "code": {
+                  "message": "token_not_valid",
+                  "code": "token_not_valid"
+                }
+              }
+            }
+          }

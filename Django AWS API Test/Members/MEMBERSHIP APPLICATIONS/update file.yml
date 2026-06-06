@@ -1,0 +1,31 @@
+info:
+  name: update file
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: http://127.0.0.1:8000/api/v1/members/documents/
+  body:
+    type: multipart-form
+    data:
+      - name: document_type
+        type: text
+        value: certeficate
+        contentType: Text
+      - name: application
+        type: text
+        value: 46260807-1c3c-4992-a047-ff708641a5dc
+        contentType: Text
+      - name: file
+        type: file
+        value:
+          - C:\Users\rabeb\OneDrive\Documents\To Allied gold.pdf
+        contentType: File
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

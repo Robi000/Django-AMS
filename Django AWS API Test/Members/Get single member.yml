@@ -1,0 +1,15 @@
+info:
+  name: Get single member
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://127.0.0.1:8000/api/v1/members/2a252338-5d29-42c1-9bd1-adb7c7efad32/
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
