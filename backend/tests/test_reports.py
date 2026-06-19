@@ -52,18 +52,19 @@ def finance_user() -> User:
 @pytest.fixture()
 def membership_type() -> MembershipType:
     return MembershipType.objects.create(
-        name=MembershipType.Type.REGULAR,
+        name="Regular",
         fee_amount=Decimal("100.00"),
         validity_period_months=12,
     )
 
 
 @pytest.fixture()
-def honorary_type() -> MembershipType:
+def free_membership_type() -> MembershipType:
     return MembershipType.objects.create(
-        name=MembershipType.Type.HONORARY,
+        name="Research Partner",
         fee_amount=Decimal("0.00"),
         validity_period_months=12,
+        requires_payment=False,
     )
 
 
@@ -87,13 +88,13 @@ def bank_account() -> BankAccount:
 
 
 @pytest.mark.django_db
-def test_membership_summary_reports_honorary_members(
+def test_membership_summary_reports_free_members(
     committee_user,
     membership_type,
-    honorary_type,
+    free_membership_type,
 ):
     regular_user = make_user("regular-report@example.com")
-    honorary_user = make_user("honorary-report@example.com")
+    free_user = make_user("free-report@example.com")
     Member.objects.create(
         user=regular_user,
         membership_type=membership_type,
@@ -101,8 +102,8 @@ def test_membership_summary_reports_honorary_members(
         expiry_date=timezone.localdate() + timedelta(days=365),
     )
     Member.objects.create(
-        user=honorary_user,
-        membership_type=honorary_type,
+        user=free_user,
+        membership_type=free_membership_type,
         status=MembershipStatus.ACTIVE,
         expiry_date=timezone.localdate() + timedelta(days=365),
     )
@@ -115,7 +116,7 @@ def test_membership_summary_reports_honorary_members(
 
     assert response.status_code == 200
     assert response.json()["totals"]["total_members"] == 2
-    assert response.json()["totals"]["honorary_members"] == 1
+    assert response.json()["totals"]["free_members"] == 1
 
 
 @pytest.mark.django_db

@@ -48,7 +48,14 @@ Typical response:
     "id": "6d2d7ac7-1f9e-45c6-8462-032a42c594c2",
     "email": "user@example.com",
     "is_committee_member": false,
-    "committee_position": null
+    "is_committee_active": false,
+    "committee_position": null,
+    "committee_profile": null,
+    "is_member": false,
+    "is_active_member": false,
+    "member_id": null,
+    "membership_status": null,
+    "member": null
   },
   "email_verification_required": true
 }
@@ -79,11 +86,44 @@ Response:
   "user": {
     "id": "6d2d7ac7-1f9e-45c6-8462-032a42c594c2",
     "email": "user@example.com",
-    "is_committee_member": false,
-    "committee_position": null
+    "email_verified": true,
+    "is_committee_member": true,
+    "is_committee_active": true,
+    "committee_position": "finance",
+    "committee_position_label": "Finance",
+    "committee_profile": {
+      "id": "1d3ad7aa-58b8-4b0b-8186-5286f39e35fb",
+      "position": "finance",
+      "position_label": "Finance",
+      "is_active": true,
+      "appointed_at": "2026-06-01T09:00:00Z"
+    },
+    "is_member": true,
+    "is_active_member": true,
+    "member_id": "3638c4bd-33cb-4528-b9f9-18fe83c82d60",
+    "member_number": "MEM-2026-0001",
+    "membership_status": "active",
+    "membership_type": "regular",
+    "membership_type_label": "Regular",
+    "member": {
+      "id": "3638c4bd-33cb-4528-b9f9-18fe83c82d60",
+      "member_number": "MEM-2026-0001",
+      "status": "active",
+      "is_active": true,
+      "membership_type": "regular",
+      "membership_type_label": "Regular",
+      "join_date": "2026-06-01",
+      "expiry_date": "2027-06-01"
+    }
   }
 }
 ```
+
+`GET /api/v1/auth/profile/` returns the same membership and committee identity
+fields. Registered users without a member record return `is_member: false`;
+members return their member id, membership status, and membership type.
+`is_active_member` identifies active memberships. Committee users return their
+committee profile and position.
 
 Use the access token on protected endpoints:
 

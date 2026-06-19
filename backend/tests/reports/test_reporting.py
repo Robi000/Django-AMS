@@ -30,8 +30,8 @@ from tests.factories.certificates_factories import (
 )
 from tests.factories.finance_factories import ExpenseTransactionFactory
 from tests.factories.members_factories import (
-    HonoraryMemberFactory,
     MemberFactory,
+    MembershipTypeFactory,
 )
 from tests.factories.publications_factories import (
     PublicationFactory,
@@ -41,14 +41,20 @@ from tests.factories.publications_factories import (
 pytestmark = [pytest.mark.django_db, pytest.mark.api]
 
 
-def test_membership_analytics_separate_honorary_members():
+def test_membership_analytics_separate_free_members():
     MemberFactory()
-    HonoraryMemberFactory()
+    MemberFactory(
+        membership_type=MembershipTypeFactory(
+            name="Research Partner",
+            fee_amount=Decimal("0.00"),
+            requires_payment=False,
+        )
+    )
 
     totals = MembershipReportingService.get_member_totals()
 
     assert totals["total_members"] == 2
-    assert totals["honorary_members"] == 1
+    assert totals["free_members"] == 1
 
 
 def test_finance_report_uses_official_finalized_records(

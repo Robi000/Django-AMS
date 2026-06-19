@@ -31,7 +31,7 @@ from apps.members.models import Member, MembershipType
 @pytest.fixture()
 def membership_type():
     return MembershipType.objects.create(
-        name=MembershipType.Type.REGULAR,
+        name="Regular",
         fee_amount=Decimal("100.00"),
         validity_period_months=12,
     )

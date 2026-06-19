@@ -6,4 +6,4 @@ info:
 request:
   auth:
     type: bearer
-    token: {{access_token}}
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzgzMzcxMTA3LCJpYXQiOjE3ODA3NzkxMDcsImp0aSI6Ijk2ODg5M2IxMjNmMzRhZjliOTdlNTM0ZTljZGZlZDNhIiwidXNlcl9pZCI6IjQ0MGYzZTE3LWMyMjQtNGVmOC1hZTc4LWRhMGNlM2JlZTI5MCIsInNlY3VyaXR5X3N0YW1wIjoiZGJlZTQ2MjgtMDI0Yy00NDNkLTliNzQtMzBhYzgyNDBmOTg1IiwiaXNzIjoiZW52aXJvbm1lbnRhbC1hbXMifQ.ja445y2vlhVLrQSegLziik3cEXMkFa4RNMTLbypkb6E

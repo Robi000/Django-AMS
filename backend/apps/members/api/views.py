@@ -18,8 +18,13 @@ from .filters import (
     MemberFilter,
     MembershipApplicationFilter,
     MembershipRenewalFilter,
+    MembershipTypeFilter,
 )
-from .permissions import IsMemberOrOwner, IsSuperAdminOrReadOnly
+from .permissions import (
+    CanManageMembershipTypes,
+    IsMemberOrOwner,
+    can_manage_membership_types,
+)
 from .serializers import (
     MemberDocumentSerializer,
     MemberSerializer,
@@ -30,14 +35,47 @@ from .serializers import (
 
 
 class MembershipTypeViewSet(viewsets.ModelViewSet):
-    """Membership type catalogue; writes are super-admin only."""
+    """Membership type catalogue backed by configurable database records."""
 
-    queryset = MembershipType.objects.all()
     serializer_class = MembershipTypeSerializer
-    permission_classes = [IsSuperAdminOrReadOnly]
-    search_fields = ("name",)
-    ordering_fields = ("created_at", "name", "fee_amount")
-    ordering = ("name",)
+    permission_classes = [CanManageMembershipTypes]
+    filterset_class = MembershipTypeFilter
+    search_fields = ("name", "description")
+    ordering_fields = (
+        "created_at",
+        "display_order",
+        "name",
+        "fee_amount",
+        "validity_period_months",
+        "is_active",
+        "requires_payment",
+    )
+    ordering = ("display_order", "name")
+
+    def get_queryset(self):
+        user = self.request.user
+
+        if can_manage_membership_types(user):
+            return MembershipType.all_objects.all()
+
+        return MembershipType.objects.filter(is_active=True)
+
+    def perform_create(self, serializer):
+        serializer.save(
+            created_by=self.request.user,
+            updated_by=self.request.user,
+        )
+
+    def perform_update(self, serializer):
+        instance = serializer.save(updated_by=self.request.user)
+        if instance.is_deleted and instance.is_active:
+            instance.restore()
+
+    def perform_destroy(self, instance):
+        instance.is_active = False
+        instance.updated_by = self.request.user
+        instance.save(update_fields=["is_active", "updated_by", "updated_at"])
+        instance.delete()
 
 
 class MembershipApplicationViewSet(viewsets.ModelViewSet):
@@ -62,7 +100,17 @@ class MembershipApplicationViewSet(viewsets.ModelViewSet):
                 "applicant__profile",
                 "membership_type",
             )
-            .prefetch_related("documents")
+            .prefetch_related(
+                "documents",
+                "approval_requests",
+                "approval_requests__rule",
+                "approval_requests__votes",
+                "approval_requests__votes__voter",
+                "approval_requests__votes__voter__profile",
+                "approval_requests__outcome",
+                "approval_requests__outcome__resolved_by",
+                "approval_requests__outcome__resolved_by__profile",
+            )
             .all()
         )
         if getattr(self, "swagger_fake_view", False):
@@ -72,6 +120,7 @@ class MembershipApplicationViewSet(viewsets.ModelViewSet):
         if not getattr(user, "is_authenticated", False):
             return queryset.none()
         if is_super_admin(user) or is_committee_member(user):
+            services.backfill_missing_application_approval_requests(queryset)
             return queryset
         return queryset.filter(applicant=user)
 

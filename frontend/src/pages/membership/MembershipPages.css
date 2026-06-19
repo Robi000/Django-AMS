@@ -1,0 +1,74 @@
+.mem-page {
+    display: grid;
+    gap: 18px;
+    max-width: 980px;
+}
+
+.mem-panel {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 24px;
+}
+
+.mem-panel h1,
+.mem-panel h2 {
+    color: var(--brand-green);
+    line-height: 1.2;
+    margin: 0;
+}
+
+.mem-panel p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 10px 0 0;
+}
+
+.mem-kicker {
+    color: var(--brand-copper);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    margin: 0 0 8px;
+    text-transform: uppercase;
+}
+
+.mem-summary {
+    display: grid;
+    gap: 0;
+    margin: 16px 0 0;
+}
+
+.mem-summary div {
+    border-top: 1px solid var(--surface-border);
+    display: grid;
+    gap: 8px;
+    grid-template-columns: minmax(150px, 220px) 1fr;
+    padding: 13px 0;
+}
+
+.mem-summary div:first-child {
+    border-top: 0;
+}
+
+.mem-summary dt {
+    color: var(--text-secondary);
+    font-weight: 800;
+}
+
+.mem-summary dd {
+    color: var(--text-primary);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+    .mem-panel {
+        padding: 18px;
+    }
+
+    .mem-summary div {
+        grid-template-columns: 1fr;
+    }
+}

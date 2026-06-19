@@ -6,7 +6,28 @@ from apps.members.models import (
     Member,
     MembershipApplication,
     MembershipRenewal,
+    MembershipType,
 )
+
+
+class MembershipTypeFilter(django_filters.FilterSet):
+    """Filter membership types by catalogue status and payment rules."""
+
+    active = django_filters.BooleanFilter(field_name="is_active")
+    payment_required = django_filters.BooleanFilter(
+        field_name="requires_payment"
+    )
+    free = django_filters.BooleanFilter(
+        field_name="requires_payment",
+        exclude=True,
+    )
+
+    class Meta:
+        model = MembershipType
+        fields = {
+            "is_active": ["exact"],
+            "requires_payment": ["exact"],
+        }
 
 
 class MemberFilter(django_filters.FilterSet):

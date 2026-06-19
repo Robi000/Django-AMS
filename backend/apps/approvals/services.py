@@ -9,7 +9,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.accounts.models import CommitteeProfile
-from apps.core.choices import ApprovalStatus
+from apps.core.choices import ApprovalStatus, MembershipStatus
 from apps.core.utils.permissions import is_committee_member, is_super_admin
 
 from .models import (
@@ -369,7 +369,11 @@ def resolve_approval(
         actor=resolved_by,
         metadata={"final_status": final_status, "reason": reason},
     )
-    apply_outcome_to_target(locked_request, final_status)
+    apply_outcome_to_target(
+        locked_request,
+        final_status,
+        resolved_by=resolved_by,
+    )
     return outcome
 
 
@@ -433,6 +437,7 @@ def _required_positions(rule: ApprovalRule) -> set[str]:
 def apply_outcome_to_target(
     approval_request: ApprovalRequest,
     final_status: str,
+    resolved_by=None,
 ) -> None:
     """Apply a compatible final status to the target object when possible."""
     if (
@@ -444,6 +449,30 @@ def apply_outcome_to_target(
     target = approval_request.content_object
     if target is None or not hasattr(target, "status"):
         return
+
+    if (
+        approval_request.action_type
+        == ApprovalRule.ActionType.MEMBERSHIP_APPLICATION
+    ):
+        if final_status == ApprovalStatus.APPROVED:
+            if target.status == MembershipStatus.ACTIVE:
+                return
+
+            target.status = MembershipStatus.APPROVED
+            target.save(update_fields=["status", "updated_at"])
+
+            from apps.members.services import activate_member_from_application
+
+            activate_member_from_application(
+                application=target,
+                activated_by=resolved_by,
+            )
+            return
+
+        if final_status == ApprovalStatus.REJECTED:
+            target.status = MembershipStatus.REJECTED
+            target.save(update_fields=["status", "updated_at"])
+            return
 
     field = target._meta.get_field("status")
     allowed_values = {choice[0] for choice in getattr(field, "choices", [])}

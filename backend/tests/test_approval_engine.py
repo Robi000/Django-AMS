@@ -18,13 +18,13 @@ from apps.approvals.services import (
     vote_submission_service,
 )
 from apps.core.choices import ApprovalStatus, MembershipStatus
-from apps.members.models import MembershipApplication, MembershipType
+from apps.members.models import Member, MembershipApplication, MembershipType
 
 
 @pytest.fixture()
 def membership_type():
     return MembershipType.objects.create(
-        name=MembershipType.Type.REGULAR,
+        name="Regular",
         fee_amount=Decimal("100.00"),
         validity_period_months=12,
     )
@@ -78,7 +78,12 @@ def test_majority_approval_generates_outcome_and_updates_target(application):
     application.refresh_from_db()
 
     assert approval_request.status == ApprovalStatus.APPROVED
-    assert application.status == MembershipStatus.APPROVED
+    assert application.status == MembershipStatus.ACTIVE
+    assert Member.objects.filter(
+        user=application.applicant,
+        membership_type=application.membership_type,
+        status=MembershipStatus.ACTIVE,
+    ).exists()
     assert ApprovalOutcome.objects.filter(
         approval_request=approval_request,
         final_status=ApprovalStatus.APPROVED,
@@ -181,6 +186,38 @@ def test_approval_api_pending_and_vote(application):
     assert ApprovalVote.objects.filter(
         approval_request=approval_request,
         voter=voter,
+    ).exists()
+
+
+@pytest.mark.django_db
+def test_super_admin_can_vote(application):
+    approval_request = create_approval_request(
+        target=application,
+        requested_by=application.applicant,
+        action_type=ApprovalRule.ActionType.MEMBERSHIP_APPLICATION,
+    )
+    super_admin = User.objects.create_superuser(
+        email="approval-super-admin@example.com",
+        password="StrongerPass123!",
+    )
+    client = APIClient()
+    client.force_authenticate(super_admin)
+
+    response = client.post(
+        "/api/v1/approvals/vote/",
+        {
+            "approval_request": str(approval_request.id),
+            "decision": ApprovalVote.Decision.APPROVE,
+            "comments": "Super admin governance approval.",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert ApprovalVote.objects.filter(
+        approval_request=approval_request,
+        voter=super_admin,
+        committee_position="super_admin",
     ).exists()
 
 

@@ -1,0 +1,363 @@
+.mem-type-page {
+    display: grid;
+    gap: 18px;
+    max-width: 1180px;
+}
+
+.mem-type-header {
+    border-bottom: 1px solid var(--surface-border);
+    padding-bottom: 18px;
+}
+
+.mem-type-header h1,
+.mem-type-card h1,
+.mem-type-card h2,
+.mem-type-drawer h2 {
+    color: var(--brand-green);
+    line-height: 1.2;
+    margin: 0;
+}
+
+.mem-type-header h1 {
+    font-size: clamp(1.8rem, 4vw, 2.35rem);
+}
+
+.mem-type-header p,
+.mem-type-toolbar p,
+.mem-type-section-heading p,
+.mem-type-muted {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 8px 0 0;
+}
+
+.mem-type-kicker {
+    color: var(--brand-copper);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    margin: 0 0 8px;
+    text-transform: uppercase;
+}
+
+.mem-type-card {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 20px;
+}
+
+.mem-type-toolbar,
+.mem-type-section-heading,
+.mem-type-pagination {
+    align-items: center;
+    display: flex;
+    gap: 14px;
+    justify-content: space-between;
+}
+
+.mem-type-filter-grid {
+    align-items: end;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(150px, 1fr)) auto;
+    margin-top: 16px;
+}
+
+.mem-type-form,
+.mem-type-field {
+    display: grid;
+    gap: 8px;
+}
+
+.mem-type-form {
+    gap: 16px;
+}
+
+.mem-type-field span,
+.mem-type-check span {
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+
+.mem-type-field small {
+    color: var(--brand-green);
+    line-height: 1.45;
+}
+
+.mem-type-field input,
+.mem-type-field select,
+.mem-type-field textarea {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--border-radius-md);
+    color: var(--text-primary);
+    min-height: 42px;
+    outline: none;
+    padding: 10px 12px;
+    transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+    width: 100%;
+}
+
+.mem-type-field textarea {
+    resize: vertical;
+}
+
+.mem-type-field input:focus,
+.mem-type-field select:focus,
+.mem-type-field textarea:focus {
+    border-color: var(--brand-gold);
+    box-shadow: 0 0 0 3px rgba(214, 171, 98, 0.26);
+}
+
+.mem-type-form-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mem-type-check {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+}
+
+.mem-type-check input {
+    accent-color: var(--brand-green);
+    height: 18px;
+    width: 18px;
+}
+
+.mem-type-button {
+    align-items: center;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    display: inline-flex;
+    font-weight: 800;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 14px;
+    text-decoration: none;
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast),
+        opacity var(--transition-fast);
+}
+
+.mem-type-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.mem-type-button-primary {
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    color: var(--text-primary);
+}
+
+.mem-type-button-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    text-decoration: none;
+}
+
+.mem-type-button-secondary {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    color: var(--brand-green);
+}
+
+.mem-type-button-secondary:hover:not(:disabled) {
+    background: #FFF2CC;
+    text-decoration: none;
+}
+
+.mem-type-button-danger {
+    background: #FFFFFF;
+    border: 1px solid #E7C7BC;
+    color: var(--status-error-text);
+}
+
+.mem-type-button-danger:hover:not(:disabled) {
+    background: var(--status-error-bg);
+}
+
+.mem-type-inline-error {
+    color: var(--status-error-text);
+    line-height: 1.55;
+    margin: 12px 0 0;
+}
+
+.mem-type-table-wrap {
+    margin-top: 16px;
+    overflow-x: auto;
+}
+
+.mem-type-table {
+    border-collapse: collapse;
+    min-width: 980px;
+    width: 100%;
+}
+
+.mem-type-table th,
+.mem-type-table td {
+    border-bottom: 1px solid var(--surface-border);
+    padding: 12px 10px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.mem-type-table th {
+    color: var(--brand-green);
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+.mem-type-table td {
+    color: var(--text-primary);
+    font-size: 0.92rem;
+}
+
+.mem-type-status {
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 6px 10px;
+    white-space: nowrap;
+}
+
+.mem-type-status-active {
+    background: #FFF2CC;
+    color: var(--status-success-text);
+}
+
+.mem-type-status-inactive {
+    background: var(--status-info-bg);
+    color: var(--status-info-text);
+}
+
+.mem-type-actions,
+.mem-type-form-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mem-type-form-actions {
+    justify-content: flex-end;
+}
+
+.mem-type-pagination {
+    color: var(--text-secondary);
+    font-weight: 800;
+}
+
+.mem-type-drawer-overlay {
+    background: rgba(31, 41, 51, 0.32);
+    bottom: 0;
+    display: flex;
+    justify-content: flex-end;
+    left: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+    z-index: 60;
+}
+
+.mem-type-drawer {
+    background: var(--surface);
+    border-left: 1px solid var(--surface-border);
+    box-shadow: var(--shadow-md);
+    max-width: 480px;
+    overflow-y: auto;
+    padding: 22px;
+    width: min(100%, 480px);
+}
+
+.mem-type-drawer-header {
+    align-items: start;
+    border-bottom: 1px solid var(--surface-border);
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+}
+
+.mem-type-close-button {
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--border-radius-md);
+    color: var(--brand-green);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 1rem;
+    font-weight: 800;
+    height: 36px;
+    justify-content: center;
+    width: 36px;
+}
+
+.mem-type-close-button:hover:not(:disabled) {
+    background: var(--primary-light);
+}
+
+.mem-type-page button:focus-visible,
+.mem-type-page a:focus-visible,
+.mem-type-page input:focus-visible,
+.mem-type-page select:focus-visible,
+.mem-type-page textarea:focus-visible,
+.mem-type-drawer button:focus-visible,
+.mem-type-drawer input:focus-visible,
+.mem-type-drawer textarea:focus-visible {
+    outline: 3px solid rgba(214, 171, 98, 0.45);
+    outline-offset: 2px;
+}
+
+@media (max-width: 1020px) {
+    .mem-type-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .mem-type-card,
+    .mem-type-drawer {
+        padding: 16px;
+    }
+
+    .mem-type-toolbar,
+    .mem-type-section-heading,
+    .mem-type-pagination {
+        align-items: stretch;
+        display: grid;
+    }
+
+    .mem-type-filter-grid,
+    .mem-type-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mem-type-button,
+    .mem-type-actions,
+    .mem-type-form-actions {
+        width: 100%;
+    }
+
+    .mem-type-drawer-overlay {
+        align-items: stretch;
+    }
+
+    .mem-type-drawer {
+        border-left: 0;
+        width: 100%;
+    }
+}

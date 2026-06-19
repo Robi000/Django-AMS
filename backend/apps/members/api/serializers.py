@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+from django.core.exceptions import ObjectDoesNotExist
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from apps.accounts.api.serializers import UserSummarySerializer
 from apps.accounts.models import User
+from apps.approvals import services as approval_services
+from apps.core.choices import ApprovalStatus
 from apps.core.utils.permissions import is_committee_member, is_super_admin
 from apps.members import services
 from apps.members.models import (
@@ -22,67 +26,68 @@ from apps.members.models import (
 class MembershipTypeSerializer(serializers.ModelSerializer):
     """Membership type representation and safe admin write payload."""
 
-    display_name = serializers.CharField(
-        source="get_name_display",
-        read_only=True
-    )
-
     class Meta:
         model = MembershipType
         fields = (
             "id",
             "name",
-            "display_name",
+            "description",
             "fee_amount",
             "validity_period_months",
+            "requires_payment",
+            "display_order",
             "is_active",
             "created_at",
             "updated_at",
         )
         read_only_fields = ("id", "created_at", "updated_at")
 
-    # 🔥 CORE FIX: enforce DB constraint at API level
     def validate(self, attrs):
-        """
-        Prevent DB CHECK constraint violation BEFORE hitting database.
-        """
-
+        """Validate database-driven membership type configuration."""
         name = attrs.get("name", getattr(self.instance, "name", None))
-        fee_amount = attrs.get("fee_amount", getattr(self.instance, "fee_amount", None))
+        fee_amount = attrs.get(
+            "fee_amount",
+            getattr(self.instance, "fee_amount", None),
+        )
+        validity_period_months = attrs.get(
+            "validity_period_months",
+            getattr(self.instance, "validity_period_months", None),
+        )
+        display_order = attrs.get(
+            "display_order",
+            getattr(self.instance, "display_order", None),
+        )
+        requires_payment = attrs.get(
+            "requires_payment",
+            getattr(self.instance, "requires_payment", True),
+        )
 
-        # Normalize for safety (avoid casing issues)
-        if name:
-            name = name.lower()
-
-        # RULE 1: Honorary membership MUST be free
-        if name == "honorary" and fee_amount not in (0, 0.0, None):
+        if not name or not str(name).strip():
             raise serializers.ValidationError({
-                "fee_amount": "Honorary membership must have a fee_amount of 0."
+                "name": "Membership type name is required."
             })
 
-        # RULE 2 (optional but recommended): prevent negative fees
+        attrs["name"] = str(name).strip()
+
         if fee_amount is not None and fee_amount < 0:
             raise serializers.ValidationError({
                 "fee_amount": "Fee amount cannot be negative."
             })
 
+        if validity_period_months is not None and validity_period_months < 1:
+            raise serializers.ValidationError({
+                "validity_period_months": "Validity period must be greater than zero."
+            })
+
+        if display_order is not None and display_order < 0:
+            raise serializers.ValidationError({
+                "display_order": "Display order cannot be negative."
+            })
+
+        if requires_payment is False:
+            attrs["fee_amount"] = 0
+
         return attrs
-
-    def create(self, validated_data):
-        # Extra safety layer (defensive programming)
-        if validated_data.get("name", "").lower() == "honorary":
-            validated_data["fee_amount"] = 0
-
-        return super().create(validated_data)
-
-    def update(self, instance, validated_data):
-        # Keep constraint safe during updates too
-        name = validated_data.get("name", instance.name)
-
-        if str(name).lower() == "honorary":
-            validated_data["fee_amount"] = 0
-
-        return super().update(instance, validated_data)
 
 
 class MemberDocumentSerializer(serializers.ModelSerializer):
@@ -238,10 +243,24 @@ class MembershipApplicationSerializer(serializers.ModelSerializer):
     """Application serializer; creation is delegated to membership services."""
 
     applicant = UserSummarySerializer(read_only=True)
+    membership_type = serializers.PrimaryKeyRelatedField(
+        queryset=MembershipType.objects.filter(is_active=True).order_by(
+            "display_order",
+            "name",
+        )
+    )
     membership_type_detail = MembershipTypeSerializer(
         source="membership_type", read_only=True
     )
     documents = MemberDocumentSerializer(many=True, read_only=True)
+    approval_request = serializers.SerializerMethodField()
+    approval_request_id = serializers.SerializerMethodField()
+    approval_status = serializers.SerializerMethodField()
+    approval_vote_counts = serializers.SerializerMethodField()
+    approval_votes = serializers.SerializerMethodField()
+    approval_outcome = serializers.SerializerMethodField()
+    can_reapply = serializers.SerializerMethodField()
+    reapply_available_at = serializers.SerializerMethodField()
 
     class Meta:
         model = MembershipApplication
@@ -254,6 +273,14 @@ class MembershipApplicationSerializer(serializers.ModelSerializer):
             "professional_background",
             "submitted_at",
             "documents",
+            "approval_request",
+            "approval_request_id",
+            "approval_status",
+            "approval_vote_counts",
+            "approval_votes",
+            "approval_outcome",
+            "can_reapply",
+            "reapply_available_at",
             "created_at",
             "updated_at",
         )
@@ -263,17 +290,106 @@ class MembershipApplicationSerializer(serializers.ModelSerializer):
             "status",
             "submitted_at",
             "documents",
+            "approval_request",
+            "approval_request_id",
+            "approval_status",
+            "approval_vote_counts",
+            "approval_votes",
+            "approval_outcome",
+            "can_reapply",
+            "reapply_available_at",
             "created_at",
             "updated_at",
         )
 
+    def _get_current_approval_request(self, obj):
+        approval_requests = list(obj.approval_requests.all())
+
+        if not approval_requests:
+            return None
+
+        for approval_request in approval_requests:
+            if approval_request.status == ApprovalStatus.PENDING:
+                return approval_request
+
+        return approval_requests[0]
+
+    def get_approval_request(self, obj):
+        approval_request = self._get_current_approval_request(obj)
+        return str(approval_request.id) if approval_request else None
+
+    def get_approval_request_id(self, obj):
+        return self.get_approval_request(obj)
+
+    def get_approval_status(self, obj):
+        approval_request = self._get_current_approval_request(obj)
+        return approval_request.status if approval_request else None
+
+    def get_approval_vote_counts(self, obj):
+        approval_request = self._get_current_approval_request(obj)
+        if approval_request is None:
+            return None
+        return approval_services.approval_vote_counts(approval_request)
+
+    def get_approval_votes(self, obj):
+        approval_request = self._get_current_approval_request(obj)
+        if approval_request is None:
+            return []
+
+        return [
+            {
+                "id": str(vote.id),
+                "decision": vote.decision,
+                "committee_position": vote.committee_position,
+                "comments": vote.comments,
+                "timestamp": vote.timestamp,
+                "voter": UserSummarySerializer(vote.voter).data,
+            }
+            for vote in approval_request.votes.select_related(
+                "voter",
+                "voter__profile",
+            ).all()
+        ]
+
+    def get_approval_outcome(self, obj):
+        approval_request = self._get_current_approval_request(obj)
+        if approval_request is None:
+            return None
+
+        try:
+            outcome = approval_request.outcome
+        except ObjectDoesNotExist:
+            return None
+
+        return {
+            "id": str(outcome.id),
+            "final_status": outcome.final_status,
+            "resolved_at": outcome.resolved_at,
+            "resolved_by": (
+                UserSummarySerializer(outcome.resolved_by).data
+                if outcome.resolved_by
+                else None
+            ),
+            "outcome_reason": outcome.outcome_reason,
+        }
+
+    def get_can_reapply(self, obj):
+        return services.can_reapply_after_rejection(obj)
+
+    def get_reapply_available_at(self, obj):
+        available_at = services.reapplication_available_at(obj)
+        return available_at
+
     def create(self, validated_data):
         request = self.context["request"]
-        return services.submit_membership_application(
-            applicant=request.user,
-            membership_type=validated_data["membership_type"],
-            professional_background=validated_data.get(
-                "professional_background", ""
-            ),
-            created_by=request.user,
-        )
+        try:
+            return services.submit_membership_application(
+                applicant=request.user,
+                membership_type=validated_data["membership_type"],
+                professional_background=validated_data.get(
+                    "professional_background", ""
+                ),
+                created_by=request.user,
+            )
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc

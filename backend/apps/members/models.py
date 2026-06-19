@@ -6,7 +6,6 @@ from django.conf import settings
 from django.contrib.contenttypes.fields import GenericRelation
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models import Q
 from django.utils import timezone
 
 from apps.core.choices import MembershipStatus
@@ -53,46 +52,52 @@ class DocumentVerificationStatus(models.TextChoices):
     REJECTED = "rejected", "Rejected"
 
 
-class MembershipType(UUIDPrimaryKeyModel, TimeStampedModel, SoftDeleteModel):
-    """Configurable membership type with fixed supported categories."""
+class MembershipType(
+    UUIDPrimaryKeyModel,
+    TimeStampedModel,
+    SoftDeleteModel,
+    AuditModel,
+):
+    """Configurable database-driven membership type."""
 
-    class Type(models.TextChoices):
-        STUDENT = "student", "Student"
-        HONORARY = "honorary", "Honorary"
-        REGULAR = "regular", "Regular"
-
-    name = models.CharField(max_length=16, choices=Type.choices, unique=True)
+    name = models.CharField(max_length=255, unique=True, db_index=True)
+    description = models.TextField(blank=True)
     fee_amount = models.DecimalField(
         max_digits=12,
         decimal_places=2,
         default=Decimal("0.00"),
     )
     validity_period_months = models.PositiveSmallIntegerField(default=12)
+    requires_payment = models.BooleanField(default=True, db_index=True)
+    display_order = models.PositiveIntegerField(default=0, db_index=True)
     is_active = models.BooleanField(default=True, db_index=True)
 
     class Meta:
-        ordering = ["name"]
-        constraints = [
-            models.CheckConstraint(
-                condition=(
-                    ~Q(name="honorary") | Q(fee_amount=Decimal("0.00"))
-                ),
-                name="members_honorary_fee_zero",
-            ),
-        ]
+        ordering = ["display_order", "name"]
 
     def __str__(self) -> str:
-        return self.get_name_display()
+        return self.name
 
     def clean(self) -> None:
-        """Enforce fee rules for fixed membership categories."""
+        """Enforce database-driven membership type rules."""
         super().clean()
-        if self.name == self.Type.HONORARY and self.fee_amount != Decimal(
-            "0.00"
-        ):
+        if not self.name or not self.name.strip():
+            raise ValidationError({"name": "Membership type name is required."})
+        self.name = self.name.strip()
+        if self.fee_amount < Decimal("0.00"):
             raise ValidationError(
-                {"fee_amount": "Honorary memberships must have zero fee."}
+                {"fee_amount": "Fee amount cannot be negative."}
             )
+        if self.validity_period_months < 1:
+            raise ValidationError(
+                {"validity_period_months": "Validity period must be greater than zero."}
+            )
+        if not self.requires_payment:
+            self.fee_amount = Decimal("0.00")
+
+    def save(self, *args, **kwargs) -> None:
+        self.full_clean()
+        super().save(*args, **kwargs)
 
 
 class MembershipApplication(

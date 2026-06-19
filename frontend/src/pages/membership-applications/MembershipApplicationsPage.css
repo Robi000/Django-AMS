@@ -1,0 +1,724 @@
+.mem-app-page {
+    display: grid;
+    gap: 18px;
+    max-width: 1120px;
+}
+
+.mem-app-header {
+    border-bottom: 1px solid var(--surface-border);
+    padding-bottom: 18px;
+}
+
+.mem-app-header h1 {
+    color: var(--brand-green);
+    font-size: clamp(1.8rem, 4vw, 2.35rem);
+    line-height: 1.15;
+    margin: 0;
+}
+
+.mem-app-header p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 8px 0 0;
+    max-width: 760px;
+}
+
+.mem-app-kicker {
+    color: var(--brand-copper);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    margin: 0 0 8px;
+    text-transform: uppercase;
+}
+
+.mem-app-card,
+.mem-app-empty {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 20px;
+}
+
+.mem-app-guidance {
+    align-items: start;
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+}
+
+.mem-app-guidance h2,
+.mem-app-section-heading h2,
+.mem-app-detail-placeholder h2,
+.mem-app-detail-header h2,
+.mem-app-detail-subheader h3,
+.mem-app-upload h3,
+.mem-app-empty-title {
+    color: var(--brand-green);
+    line-height: 1.25;
+    margin: 0;
+}
+
+.mem-app-guidance p,
+.mem-app-section-heading p,
+.mem-app-detail-placeholder p,
+.mem-app-empty-text {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 8px 0 0;
+}
+
+.mem-app-guidance-badge {
+    border: 1px solid var(--brand-gold);
+    border-radius: 999px;
+    color: var(--brand-green);
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 6px 10px;
+}
+
+.mem-app-stats {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.mem-app-stat {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-left: 4px solid var(--brand-gold);
+    border-radius: var(--border-radius-md);
+    padding: 16px;
+}
+
+.mem-app-stat span {
+    color: var(--text-secondary);
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.mem-app-stat strong {
+    color: var(--brand-green);
+    display: block;
+    font-size: 1.35rem;
+    margin-top: 6px;
+}
+
+.mem-app-form,
+.mem-app-upload-form {
+    display: grid;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.mem-app-type-fieldset {
+    border: 0;
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+}
+
+.mem-app-type-fieldset legend {
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 800;
+    padding: 0;
+}
+
+.mem-app-type-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mem-app-type-card {
+    align-items: start;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    display: grid;
+    gap: 10px;
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 14px;
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.mem-app-type-card:hover,
+.mem-app-type-card-selected {
+    background: var(--primary-light);
+    border-color: var(--brand-gold);
+}
+
+.mem-app-type-card input {
+    accent-color: var(--brand-green);
+    margin-top: 3px;
+}
+
+.mem-app-type-card-body {
+    display: grid;
+    gap: 8px;
+}
+
+.mem-app-type-card-body strong {
+    color: var(--brand-green);
+}
+
+.mem-app-type-description {
+    color: var(--text-secondary);
+    line-height: 1.55;
+}
+
+.mem-app-type-meta {
+    color: var(--text-primary);
+    display: grid;
+    gap: 4px;
+    font-size: 0.86rem;
+}
+
+.mem-app-field {
+    display: grid;
+    gap: 7px;
+}
+
+.mem-app-field span {
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+
+.mem-app-field input,
+.mem-app-field select,
+.mem-app-field textarea {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--border-radius-md);
+    color: var(--text-primary);
+    min-height: 42px;
+    outline: none;
+    padding: 10px 12px;
+    transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast);
+    width: 100%;
+}
+
+.mem-app-field textarea {
+    resize: vertical;
+}
+
+.mem-app-field input:focus,
+.mem-app-field select:focus,
+.mem-app-field textarea:focus {
+    border-color: var(--brand-gold);
+    box-shadow: 0 0 0 3px rgba(214, 171, 98, 0.26);
+}
+
+.mem-app-field small {
+    color: var(--text-muted);
+}
+
+.mem-app-primary-button,
+.mem-app-secondary-button,
+.mem-app-text-button {
+    align-items: center;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    display: inline-flex;
+    font-weight: 800;
+    justify-content: center;
+    min-height: 40px;
+    text-decoration: none;
+    transition:
+        background var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast),
+        opacity var(--transition-fast);
+}
+
+.mem-app-primary-button {
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    color: var(--text-primary);
+    padding: 0 16px;
+}
+
+.mem-app-primary-button:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    text-decoration: none;
+}
+
+.mem-app-secondary-button {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    color: var(--brand-green);
+    padding: 0 12px;
+}
+
+.mem-app-secondary-button:hover:not(:disabled) {
+    background: var(--primary-light);
+    text-decoration: none;
+}
+
+.mem-app-text-button {
+    background: transparent;
+    border: 0;
+    color: var(--brand-green);
+    min-height: 32px;
+    padding: 0 6px;
+}
+
+.mem-app-text-button:hover:not(:disabled) {
+    background: var(--primary-light);
+}
+
+.mem-app-primary-button:disabled,
+.mem-app-secondary-button:disabled,
+.mem-app-text-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.mem-app-danger-button {
+    color: var(--status-error-text);
+}
+
+.mem-app-form-actions {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.mem-app-filter-grid {
+    align-items: end;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(240px, 2fr) minmax(150px, 1fr) minmax(180px, 1fr) auto;
+    margin-top: 16px;
+}
+
+.mem-app-filter-action {
+    display: flex;
+}
+
+.mem-app-muted,
+.mem-app-inline-error,
+.mem-app-inline-warning {
+    line-height: 1.55;
+    margin: 12px 0 0;
+}
+
+.mem-app-muted {
+    color: var(--text-muted);
+}
+
+.mem-app-inline-error {
+    color: var(--status-error-text);
+}
+
+.mem-app-inline-warning {
+    color: var(--status-warning-text);
+}
+
+.mem-app-table-wrap {
+    margin-top: 16px;
+    overflow-x: auto;
+}
+
+.mem-app-table {
+    border-collapse: collapse;
+    min-width: 860px;
+    width: 100%;
+}
+
+.mem-app-table th,
+.mem-app-table td {
+    border-bottom: 1px solid var(--surface-border);
+    padding: 12px 10px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.mem-app-table th {
+    color: var(--brand-green);
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+.mem-app-table td {
+    color: var(--text-primary);
+    font-size: 0.92rem;
+}
+
+.mem-app-table-row-selected td {
+    background: var(--primary-light);
+}
+
+.mem-app-applicant-cell {
+    display: grid;
+    gap: 3px;
+}
+
+.mem-app-applicant-cell span {
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+}
+
+.mem-app-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.mem-app-card-list {
+    display: none;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.mem-app-list-card {
+    border: 1px solid var(--surface-border);
+    border-radius: var(--border-radius-md);
+    padding: 14px;
+}
+
+.mem-app-list-card-header {
+    align-items: start;
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+}
+
+.mem-app-list-card-header h3 {
+    color: var(--brand-green);
+    font-size: 1rem;
+    margin: 0;
+}
+
+.mem-app-compact-details,
+.mem-app-detail-grid,
+.mem-app-document-meta {
+    display: grid;
+    gap: 0;
+    margin: 0;
+}
+
+.mem-app-compact-details {
+    margin: 12px 0;
+}
+
+.mem-app-compact-details div,
+.mem-app-detail-grid div,
+.mem-app-document-meta div {
+    border-top: 1px solid var(--surface-border);
+    display: grid;
+    gap: 4px;
+    grid-template-columns: minmax(120px, 180px) 1fr;
+    padding: 10px 0;
+}
+
+.mem-app-compact-details div:first-child,
+.mem-app-detail-grid div:first-child,
+.mem-app-document-meta div:first-child {
+    border-top: 0;
+}
+
+.mem-app-compact-details dt,
+.mem-app-detail-grid dt,
+.mem-app-document-meta dt {
+    color: var(--text-secondary);
+    font-weight: 800;
+}
+
+.mem-app-compact-details dd,
+.mem-app-detail-grid dd,
+.mem-app-document-meta dd {
+    color: var(--text-primary);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.mem-app-status {
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 0.78rem;
+    font-weight: 800;
+    line-height: 1;
+    padding: 6px 10px;
+    white-space: nowrap;
+}
+
+.mem-app-status-success {
+    background: var(--status-success-bg);
+    color: var(--status-success-text);
+}
+
+.mem-app-status-warning {
+    background: var(--status-warning-bg);
+    color: var(--status-warning-text);
+}
+
+.mem-app-status-error {
+    background: var(--status-error-bg);
+    color: var(--status-error-text);
+}
+
+.mem-app-status-info,
+.mem-app-status-neutral {
+    background: var(--status-info-bg);
+    color: var(--status-info-text);
+}
+
+.mem-app-detail-header,
+.mem-app-detail-subheader {
+    align-items: start;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+}
+
+.mem-app-detail-header {
+    border-bottom: 1px solid var(--surface-border);
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+}
+
+.mem-app-detail-header p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 6px 0 0;
+}
+
+.mem-app-background-section,
+.mem-app-documents,
+.mem-app-approval-section {
+    border-top: 1px solid var(--surface-border);
+    margin-top: 18px;
+    padding-top: 18px;
+}
+
+.mem-app-background-text,
+.mem-app-document-description {
+    color: var(--text-secondary);
+    line-height: 1.65;
+    margin: 12px 0 0;
+    white-space: pre-wrap;
+}
+
+.mem-app-approval-section .mem-app-detail-subheader p {
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 6px 0 0;
+}
+
+.mem-app-vote-comments {
+    margin-top: 16px;
+}
+
+.mem-app-vote-comments h4 {
+    color: var(--brand-green);
+    font-size: 0.98rem;
+    margin: 0;
+}
+
+.mem-app-vote-comments ul {
+    display: grid;
+    gap: 10px;
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+}
+
+.mem-app-vote-comments li {
+    background: var(--primary-light);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--border-radius-md);
+    padding: 12px;
+}
+
+.mem-app-vote-comment-header {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mem-app-vote-comment-header strong {
+    color: var(--brand-green);
+}
+
+.mem-app-vote-comment-header span,
+.mem-app-vote-comment-header time {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.mem-app-vote-comments p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 8px 0 0;
+    white-space: pre-wrap;
+}
+
+.mem-app-edit-box {
+    display: grid;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.mem-app-upload {
+    border-top: 1px solid var(--surface-border);
+    margin-top: 18px;
+    padding-top: 18px;
+}
+
+.mem-app-upload-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mem-app-upload-wide {
+    grid-column: 1 / -1;
+}
+
+.mem-app-document-list {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+}
+
+.mem-app-document-item {
+    border: 1px solid var(--surface-border);
+    border-radius: var(--border-radius-md);
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 14px;
+}
+
+.mem-app-document-main h3 {
+    color: var(--brand-green);
+    font-size: 1rem;
+    margin: 0;
+}
+
+.mem-app-document-meta {
+    margin-top: 8px;
+}
+
+.mem-app-document-actions {
+    align-content: start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.mem-app-pagination {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+}
+
+.mem-app-pagination-summary,
+.mem-app-pagination-page {
+    color: var(--text-secondary);
+    font-weight: 700;
+}
+
+.mem-app-pagination-actions {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+}
+
+.mem-app-empty {
+    text-align: left;
+}
+
+.mem-app-field input[type="file"] {
+    padding: 8px 10px;
+}
+
+.mem-app-page button:focus-visible,
+.mem-app-page a:focus-visible,
+.mem-app-page input:focus-visible,
+.mem-app-page select:focus-visible,
+.mem-app-page textarea:focus-visible {
+    outline: 3px solid rgba(214, 171, 98, 0.45);
+    outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+    .mem-app-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mem-app-filter-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 767px) {
+    .mem-app-card,
+    .mem-app-empty {
+        padding: 16px;
+    }
+
+    .mem-app-guidance,
+    .mem-app-detail-header,
+    .mem-app-detail-subheader,
+    .mem-app-pagination {
+        display: grid;
+    }
+
+    .mem-app-stats,
+    .mem-app-upload-grid,
+    .mem-app-type-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mem-app-table-wrap {
+        display: none;
+    }
+
+    .mem-app-card-list {
+        display: grid;
+    }
+
+    .mem-app-compact-details div,
+    .mem-app-detail-grid div,
+    .mem-app-document-meta div {
+        grid-template-columns: 1fr;
+    }
+
+    .mem-app-document-item {
+        grid-template-columns: 1fr;
+    }
+
+    .mem-app-document-actions,
+    .mem-app-form-actions {
+        justify-content: stretch;
+    }
+
+    .mem-app-primary-button,
+    .mem-app-secondary-button {
+        width: 100%;
+    }
+
+    .mem-app-pagination-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+}

@@ -24,10 +24,14 @@ class MembershipTypeAdmin(admin.ModelAdmin):
         "name",
         "fee_amount",
         "validity_period_months",
+        "requires_payment",
+        "display_order",
         "is_active",
+        "is_deleted",
     )
-    list_filter = ("name", "is_active")
-    search_fields = ("name",)
+    list_filter = ("requires_payment", "is_active", "is_deleted")
+    search_fields = ("name", "description")
+    ordering = ("display_order", "name")
     readonly_fields = ("id", "created_at", "updated_at")
 
 

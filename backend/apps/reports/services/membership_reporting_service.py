@@ -7,7 +7,7 @@ from django.db.models.functions import TruncMonth
 from django.utils import timezone
 
 from apps.core.choices import MembershipStatus
-from apps.members.models import Member, MembershipType, RenewalStatus
+from apps.members.models import Member, RenewalStatus
 
 from ..selectors.membership_selectors import MembershipSelectors
 
@@ -36,8 +36,8 @@ class MembershipReportingService:
             "suspended_members": queryset.filter(
                 status=MembershipStatus.SUSPENDED,
             ).count(),
-            "honorary_members": queryset.filter(
-                membership_type__name=MembershipType.Type.HONORARY,
+            "free_members": queryset.filter(
+                membership_type__requires_payment=False,
             ).count(),
         }
 
@@ -52,9 +52,9 @@ class MembershipReportingService:
             end_date=end_date,
         )
         return list(
-            queryset.values("membership_type__name")
+            queryset.values("membership_type__display_order", "membership_type__name")
             .annotate(total=Count("id"))
-            .order_by("membership_type__name")
+            .order_by("membership_type__display_order", "membership_type__name")
         )
 
     @staticmethod

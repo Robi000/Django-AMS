@@ -1,85 +1,42 @@
-import { useEffect } from "react";
-import { Provider } from "react-redux";
-import { useDispatch, useSelector } from "react-redux";
-import { Toaster } from "react-hot-toast";
+import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Provider as ReduxProvider } from "react-redux";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
-import {
-    setApiErrorHandler,
-    setApiTokenRefreshHandler,
-    setApiUnauthorizedHandler,
-} from "@/api/authInterceptor";
-import notificationService from "@/services/notificationService";
-import { store } from "@/store";
-import { logout, setCredentials } from "@/store/slices/authSlice";
-import {
-    addNotification,
-    selectLatestNotification,
-} from "@/store/slices/notificationSlice";
+import reduxStore from "@/store/reduxStore";
 
-const StoreEventBridge = ({ children }) => {
-    const dispatch = useDispatch();
-
-    useEffect(() => {
-        setApiUnauthorizedHandler(() => {
-            dispatch(logout({ reason: "session_expired" }));
-            dispatch(
-                addNotification({
-                    type: "error",
-                    message: "Your session expired. Please sign in again.",
-                })
-            );
-        });
-
-        setApiErrorHandler((error) => {
-            dispatch(
-                addNotification({
-                    type: "error",
-                    message: error.message,
-                })
-            );
-        });
-
-        setApiTokenRefreshHandler((tokens) => {
-            dispatch(setCredentials(tokens));
-        });
-
-        return () => {
-            setApiUnauthorizedHandler(null);
-            setApiErrorHandler(null);
-            setApiTokenRefreshHandler(null);
-        };
-    }, [dispatch]);
-
-    return children;
-};
-
-const NotificationBridge = () => {
-    const latestNotification = useSelector(selectLatestNotification);
-
-    useEffect(() => {
-        if (!latestNotification?.message) {
-            return;
-        }
-
-        const notify =
-            notificationService[latestNotification.type] ??
-            notificationService.info;
-
-        notify(latestNotification.message);
-    }, [latestNotification]);
-
-    return null;
-};
+const queryClient = new QueryClient({
+    defaultOptions: {
+        queries: {
+            retry: 1,
+            staleTime: 1000 * 60 * 5,
+            refetchOnWindowFocus: false,
+        },
+        mutations: {
+            retry: false,
+        },
+    },
+    mutationCache: new MutationCache(),
+});
 
 const AppProviders = ({ children }) => {
     return (
-        <Provider store={store}>
-            <StoreEventBridge>
+        <ReduxProvider store={reduxStore}>
+            <QueryClientProvider client={queryClient}>
                 {children}
-                <NotificationBridge />
-            </StoreEventBridge>
-            <Toaster position="top-right" />
-        </Provider>
+                <ToastContainer
+                    position="top-right"
+                    autoClose={3500}
+                    hideProgressBar={false}
+                    newestOnTop
+                    closeOnClick
+                    pauseOnFocusLoss
+                    draggable
+                    pauseOnHover
+                    theme="colored"
+                />
+            </QueryClientProvider>
+        </ReduxProvider>
     );
 };
 

@@ -26,23 +26,26 @@ class MembershipTypeFactory(factory.django.DjangoModelFactory):
         model = MembershipType
         django_get_or_create = ("name",)
 
-    name = MembershipType.Type.REGULAR
+    name = "Regular"
+    description = "Standard association membership."
     fee_amount = Decimal("100.00")
     validity_period_months = 12
+    requires_payment = True
     is_active = True
 
 
 class HonoraryMembershipTypeFactory(MembershipTypeFactory):
     """Honorary membership type with no fee."""
 
-    name = MembershipType.Type.HONORARY
+    name = "Honorary"
     fee_amount = Decimal("0.00")
+    requires_payment = False
 
 
 class StudentMembershipTypeFactory(MembershipTypeFactory):
     """Student membership type."""
 
-    name = MembershipType.Type.STUDENT
+    name = "Student"
     fee_amount = Decimal("25.00")
 
 

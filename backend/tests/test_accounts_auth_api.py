@@ -1,11 +1,16 @@
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pytest
 from django.test import override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.api import services
-from apps.accounts.models import AccessLog, User
+from apps.accounts.models import AccessLog, CommitteeProfile, User
+from apps.core.choices import MembershipStatus
+from apps.members.models import Member, MembershipType
 
 
 @pytest.mark.django_db
@@ -45,7 +50,106 @@ def test_login_api_returns_tokens_and_logs_access(client):
     assert response.status_code == 200
     assert response.json()["access"]
     assert response.json()["refresh"]
+    assert response.json()["user"]["is_member"] is False
+    assert response.json()["user"]["member_id"] is None
+    assert response.json()["user"]["role"] == "guest"
+    assert response.json()["user"]["is_superuser"] is False
+    assert response.json()["user"]["is_committee_active"] is False
+    assert response.json()["user"]["committee_position"] is None
     assert AccessLog.objects.filter(action=AccessLog.Action.LOGIN).exists()
+
+
+@pytest.mark.django_db
+def test_login_and_profile_return_membership_and_committee_identity(client):
+    user = User.objects.create_user(
+        email="identity@example.com",
+        password="StrongerPass123!",
+    )
+    membership_type = MembershipType.objects.create(
+        name="Regular",
+        fee_amount="100.00",
+        validity_period_months=12,
+    )
+    member = Member.objects.create(
+        user=user,
+        membership_type=membership_type,
+        status=MembershipStatus.ACTIVE,
+        expiry_date=timezone.localdate() + timedelta(days=365),
+    )
+    committee_profile = CommitteeProfile.objects.create(
+        user=user,
+        position=CommitteeProfile.Position.FINANCE,
+        is_active=True,
+    )
+
+    login_response = client.post(
+        reverse("auth_login", kwargs={"version": "v1"}),
+        {"email": "identity@example.com", "password": "StrongerPass123!"},
+        content_type="application/json",
+    )
+
+    assert login_response.status_code == 200
+    login_payload = login_response.json()
+    login_user = login_payload["user"]
+    assert login_user["is_member"] is True
+    assert login_user["is_active_member"] is True
+    assert login_user["member_id"] == str(member.id)
+    assert login_user["member_number"] == member.member_number
+    assert login_user["membership_status"] == MembershipStatus.ACTIVE
+    assert login_user["membership_type"] == "Regular"
+    assert login_user["member"]["id"] == str(member.id)
+    assert login_user["is_committee_member"] is True
+    assert login_user["is_committee_active"] is True
+    assert login_user["role"] == "committee"
+    assert (
+        login_user["committee_position"] == CommitteeProfile.Position.FINANCE
+    )
+    assert login_user["committee_profile_id"] == str(committee_profile.id)
+    assert (
+        login_user["committee_profile"]["position"]
+        == CommitteeProfile.Position.FINANCE
+    )
+
+    profile_response = client.get(
+        reverse("auth_profile", kwargs={"version": "v1"}),
+        HTTP_AUTHORIZATION=f"Bearer {login_payload['access']}",
+    )
+
+    assert profile_response.status_code == 200
+    profile_payload = profile_response.json()
+    assert profile_payload["is_member"] is True
+    assert profile_payload["member_id"] == str(member.id)
+    assert (
+        profile_payload["committee_position"]
+        == CommitteeProfile.Position.FINANCE
+    )
+    assert profile_payload["user"]["is_member"] is True
+    assert profile_payload["user"]["committee_position"] == (
+        CommitteeProfile.Position.FINANCE
+    )
+
+
+@pytest.mark.django_db
+def test_super_admin_identity_reaches_frontend_payload(client):
+    User.objects.create_superuser(
+        email="payload-super-admin@example.com",
+        password="StrongerPass123!",
+    )
+
+    response = client.post(
+        reverse("auth_login", kwargs={"version": "v1"}),
+        {
+            "email": "payload-super-admin@example.com",
+            "password": "StrongerPass123!",
+        },
+        content_type="application/json",
+    )
+
+    assert response.status_code == 200
+    user_payload = response.json()["user"]
+    assert user_payload["role"] == "super_admin"
+    assert user_payload["is_superuser"] is True
+    assert user_payload["is_super_admin"] is True
 
 
 @pytest.mark.django_db

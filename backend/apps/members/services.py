@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -9,7 +10,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from apps.core.choices import MembershipStatus
+from apps.core.choices import ApprovalStatus, MembershipStatus
 from apps.core.utils.identifiers import generate_member_number
 
 from .models import (
@@ -24,6 +25,19 @@ from .models import (
 )
 
 
+VOTABLE_APPLICATION_STATUSES = {
+    MembershipStatus.APPLIED,
+    MembershipStatus.UNDER_REVIEW,
+}
+OPEN_APPLICATION_STATUSES = {
+    MembershipStatus.APPLIED,
+    MembershipStatus.UNDER_REVIEW,
+    MembershipStatus.APPROVED,
+    MembershipStatus.ACTIVE,
+}
+REAPPLICATION_WAIT_DAYS = 15
+
+
 @dataclass(frozen=True)
 class HookResult:
     """Represents a placeholder integration hook result."""
@@ -33,26 +47,131 @@ class HookResult:
     payload: dict[str, Any]
 
 
-def create_approval_request(application: MembershipApplication) -> HookResult:
-    """Create a generic approval request for a membership application."""
+def ensure_application_approval_request(application: MembershipApplication):
+    """Return an existing application approval request or backfill one."""
+    approval_requests = application.approval_requests.order_by(
+        "-created_at",
+    )
+    pending_request = approval_requests.filter(
+        status=ApprovalStatus.PENDING,
+    ).first()
+    if pending_request is not None:
+        return pending_request
+
+    existing_request = approval_requests.first()
+    if existing_request is not None:
+        return existing_request
+
+    if application.status not in VOTABLE_APPLICATION_STATUSES:
+        return None
+
     from apps.approvals.models import ApprovalRule
     from apps.approvals.services import (
         create_approval_request as create_request,
     )
 
-    approval_request = create_request(
+    return create_request(
         target=application,
         requested_by=application.applicant,
         action_type=ApprovalRule.ActionType.MEMBERSHIP_APPLICATION,
     )
+
+
+def create_approval_request(application: MembershipApplication) -> HookResult:
+    """Create or backfill a generic approval request for an application."""
+    approval_request = ensure_application_approval_request(application)
     return HookResult(
-        triggered=True,
+        triggered=approval_request is not None,
         name="approval_request",
         payload={
             "application_id": str(application.id),
-            "approval_request_id": str(approval_request.id),
+            "approval_request_id": (
+                str(approval_request.id) if approval_request else None
+            ),
         },
     )
+
+
+def backfill_missing_application_approval_requests(queryset=None) -> int:
+    """Attach approval requests to older votable applications missing one."""
+    applications = (
+        queryset
+        if queryset is not None
+        else MembershipApplication.objects.all()
+    )
+    applications = (
+        applications.filter(
+            status__in=VOTABLE_APPLICATION_STATUSES,
+            approval_requests__isnull=True,
+        )
+        .select_related("applicant")
+        .distinct()
+    )
+
+    created_count = 0
+    for application in applications:
+        if ensure_application_approval_request(application) is not None:
+            created_count += 1
+
+    return created_count
+
+
+def reapplication_available_at(
+    application: MembershipApplication,
+):
+    """Return when a rejected application may be followed by a new one."""
+    if application.status != MembershipStatus.REJECTED:
+        return None
+
+    reference_time = (
+        application.updated_at
+        or application.submitted_at
+        or application.created_at
+    )
+    return reference_time + timedelta(days=REAPPLICATION_WAIT_DAYS)
+
+
+def can_reapply_after_rejection(application: MembershipApplication) -> bool:
+    """Return whether the rejection cooling-off window has elapsed."""
+    available_at = reapplication_available_at(application)
+    return bool(available_at and timezone.now() >= available_at)
+
+
+def validate_application_submission_allowed(applicant) -> None:
+    """Validate whether a user may submit a new membership application."""
+    if Member.objects.filter(user=applicant).exists():
+        raise ValidationError("You already have a membership record.")
+
+    open_application = (
+        MembershipApplication.objects.filter(
+            applicant=applicant,
+            status__in=OPEN_APPLICATION_STATUSES,
+        )
+        .order_by("-submitted_at", "-created_at")
+        .first()
+    )
+    if open_application is not None:
+        raise ValidationError(
+            "You already have a membership application in progress."
+        )
+
+    rejected_application = (
+        MembershipApplication.objects.filter(
+            applicant=applicant,
+            status=MembershipStatus.REJECTED,
+        )
+        .order_by("-updated_at", "-submitted_at", "-created_at")
+        .first()
+    )
+    if (
+        rejected_application is not None
+        and not can_reapply_after_rejection(rejected_application)
+    ):
+        available_at = reapplication_available_at(rejected_application)
+        raise ValidationError(
+            "Your last application was rejected. You may reapply after "
+            f"{available_at:%Y-%m-%d}."
+        )
 
 
 def send_notification(user, event: str, payload: dict[str, Any]) -> HookResult:
@@ -77,7 +196,7 @@ def _add_months(value: date, months: int) -> date:
 
 
 def _payment_status_for_type(membership_type: MembershipType) -> str:
-    if membership_type.name == MembershipType.Type.HONORARY:
+    if not membership_type.requires_payment:
         return PaymentStatus.NOT_REQUIRED
     if membership_type.fee_amount == Decimal("0.00"):
         return PaymentStatus.NOT_REQUIRED
@@ -116,8 +235,9 @@ def submit_membership_application(
     created_by=None,
 ) -> MembershipApplication:
     """Create a submitted application and trigger approval placeholder."""
-    if not membership_type.is_active:
+    if membership_type.is_deleted or not membership_type.is_active:
         raise ValidationError("Membership type is not active.")
+    validate_application_submission_allowed(applicant)
 
     application = MembershipApplication.objects.create(
         applicant=applicant,

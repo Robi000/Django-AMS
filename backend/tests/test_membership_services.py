@@ -31,7 +31,7 @@ from apps.members.services import (
 @pytest.fixture()
 def regular_membership_type():
     return MembershipType.objects.create(
-        name=MembershipType.Type.REGULAR,
+        name="Regular",
         fee_amount=Decimal("100.00"),
         validity_period_months=12,
     )
@@ -40,9 +40,10 @@ def regular_membership_type():
 @pytest.fixture()
 def honorary_membership_type():
     return MembershipType.objects.create(
-        name=MembershipType.Type.HONORARY,
+        name="Honorary",
         fee_amount=Decimal("0.00"),
         validity_period_months=24,
+        requires_payment=False,
     )
 
 
